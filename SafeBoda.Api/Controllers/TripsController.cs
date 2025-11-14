@@ -116,7 +116,7 @@ namespace SafeBoda.Api.Controllers
                 data = patched
             });
         }
-
+         [Authorize(Roles = "Admin")]
         [HttpDelete("delete{id}")] // Delete trip
         public async Task<IActionResult> DeleteTrip(Guid id)
         {
