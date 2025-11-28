@@ -1,40 +1,42 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">SafeBoda.Blazor</a>
-        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
-            <span class="navbar-toggler-icon"></span>
+﻿<div class="@NavMenuCssClass sidebar">
+    <div class="sidebar-header">
+        <h2>SafeBoda Admin</h2>
+        <button class="toggle-btn" @onclick="ToggleNavMenu">
+            <span class="bi bi-list"></span>
         </button>
     </div>
-</div>
-
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
     <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
+        <NavLink class="nav-link" href="/trips" Match="NavLinkMatch.All">
+            <span class="bi bi-speedometer2"></span> Trips Dashboard
+        </NavLink>
+        <NavLink class="nav-link" href="/trip/add">
+            <span class="bi bi-plus-circle"></span> Add Trip
+        </NavLink>
+        <NavLink class="nav-link" href="/drivers">
+            <span class="bi bi-person-badge"></span> Drivers
+        </NavLink>
+        <button class="nav-link logout-btn" @onclick="Logout">
+            <span class="bi bi-box-arrow-right"></span> Logout
+        </button>
     </nav>
 </div>
 
 @code {
-    private bool collapseNavMenu = true;
+    private bool collapseNavMenu = false;
 
-    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    private string? NavMenuCssClass => collapseNavMenu ? "sidebar collapsed" : "sidebar expanded";
 
     private void ToggleNavMenu()
     {
         collapseNavMenu = !collapseNavMenu;
     }
 
+    [Inject]
+    NavigationManager Navigation { get; set; } = default!;
+
+    private void Logout()
+    {
+        // Add AuthService logout logic here
+        Navigation.NavigateTo("/login", true);
+    }
 }

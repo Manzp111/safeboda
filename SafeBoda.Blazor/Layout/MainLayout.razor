@@ -1,16 +1,29 @@
 ﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu/>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <NavMenu />
+
+    <!-- Main content -->
+    <div class="main-content">
+        
+        <!-- Top Bar -->
+        <header class="top-bar-main">
+            <div class="container-fluid">
+                <h1 class="app-title">SafeBoda Admin Portal</h1>
+                <div class="header-actions">
+                    <a href="https://learn.microsoft.com/aspnet/core/" target="_blank" class="about-link">
+                        About
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page content -->
+        <div class="page-body">
+            @Body
+        </div>
     </div>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
 </div>

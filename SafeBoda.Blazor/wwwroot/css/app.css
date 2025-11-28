@@ -1,54 +1,145 @@
-/* ------------------ GENERAL ------------------ */
-body {
-    font-family: 'Segoe UI', sans-serif;
-    background: #f4f6f9;
-    color: #333;
+/* =========================
+   Dashboard Layout
+   ========================= */
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f4f6f9;
 }
 
-/* ------------------ TRIPS LIST ------------------ */
-.trips-container {
-    padding: 20px;
+/* =========================
+   Sidebar
+   ========================= */
+.sidebar {
+    width: 220px;
+    background-color: #003366;
+    color: #fff;
+    min-height: 100vh;
+    transition: width 0.3s;
 }
-.header-box {
+
+.sidebar.collapsed {
+    width: 60px;
+}
+
+.sidebar .sidebar-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    padding: 1rem;
+    font-weight: bold;
+    font-size: 1.2rem;
 }
-.header-box h2 { font-size: 26px; font-weight: 600; }
-.count-badge { background: #4CAF50; padding: 6px 18px; border-radius: 50px; color: #fff; font-weight: 600; }
-.btn-add { background: #1e88e5; color: white; padding: 8px 16px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; }
-.btn-add:hover { background: #1565c0; }
 
-.table-wrapper { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
-.custom-table { width: 100%; border-collapse: collapse; }
-.custom-table thead { background: #4a6cf7; color: white; font-weight: 600; }
-.custom-table th, .custom-table td { padding: 12px 14px; text-align: left; }
-.custom-table tbody tr:nth-child(even) { background: #f9f9f9; }
-.custom-table tbody tr:hover { background: #e8f5ff; transition: 0.2s; }
+.sidebar .toggle-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+}
 
-/* Actions Buttons */
-.action-buttons button { margin-right: 6px; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; }
-.btn-view { background: #03a9f4; color: white; } .btn-view:hover { background: #0288d1; }
-.btn-edit { background: #ffc107; color: #333; } .btn-edit:hover { background: #ffa000; }
-.btn-delete { background: #f44336; color: white; } .btn-delete:hover { background: #d32f2f; }
+.sidebar .nav-link {
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 5px;
+    margin: 5px 10px;
+    transition: all 0.2s ease-in-out;
+}
 
-/* Pagination */
-.pagination { margin-top: 20px; display: flex; justify-content: center; gap: 8px; }
-.pagination button { padding: 8px 14px; border: none; background: #e0e0e0; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s; }
-.pagination button:hover { background: #4a6cf7; color: white; }
-.pagination button.active { background: #4a6cf7; color: white; }
-.pagination button:disabled { background: #ccc; cursor: not-allowed; }
+.sidebar .nav-link:hover {
+    background-color: #0059b3;
+    text-decoration: none;
+}
 
-/* ------------------ FORMS ------------------ */
-.form-container { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); max-width: 600px; margin: 20px auto; }
-.form-group { margin-bottom: 15px; }
-.form-group label { font-weight: 600; margin-bottom: 5px; display: block; color: #333; }
-.form-control { width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #ccc; }
+.sidebar .nav-link.active {
+    background-color: #0073e6;
+}
 
-.btn-submit { background: #4a6cf7; color: white; padding: 8px 18px; border: none; border-radius: 6px; font-weight: 600; margin-right: 10px; cursor: pointer; }
-.btn-submit:hover { background: #3b53c3; }
-.btn-cancel { background: #e0e0e0; color: #333; padding: 8px 18px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
-.btn-cancel:hover { background: #ccc; }
+.sidebar .logout-btn {
+    background: none;
+    border: none;
+    color: #ff6666;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+}
 
-.loading { text-align: center; padding: 40px; font-size: 18px; font-weight: 600; color: #555; }
+.sidebar .logout-btn:hover {
+    background-color: #ff4d4d;
+    color: #fff;
+}
+
+/* =========================
+   Main Content
+   ========================= */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================
+   Top Bar / Header
+   ========================= */
+.top-bar-main {
+    background-color: #003366;
+    color: #fff;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.top-bar-main .app-title {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.top-bar-main .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.top-bar-main .about-link {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 5px;
+    transition: all 0.2s ease-in-out;
+}
+
+.top-bar-main .about-link:hover {
+    background-color: #0059b3;
+}
+
+/* =========================
+   Page Body
+   ========================= */
+.page-body {
+    padding: 2rem;
+    background-color: #f4f6f9;
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* =========================
+   Responsive
+   ========================= */
+@media (max-width: 768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+}

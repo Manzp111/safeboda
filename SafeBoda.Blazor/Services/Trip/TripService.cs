@@ -26,7 +26,7 @@ namespace SafeBoda.Services
 
         public async Task AddTripAsync(TripDto trip)
         {
-            await _http.PostAsJsonAsync("trip/add", trip);
+            await _http.PostAsJsonAsync("trip", trip);
         }
 
         public async Task UpdateTripAsync(TripDto trip)
