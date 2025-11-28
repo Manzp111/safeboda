@@ -6,7 +6,7 @@ public interface IAuthService
 {
     // Task<bool> RegisterUserAsync(RegisterDto model);
     // Task<(bool success, string message)> RegisterUserAsync(RegisterDto model);
-    Task<(bool success, string message, User? user)> RegisterUserAsync(RegisterDto model);
-    Task<UserResponseDto?> LoginUserAsync(LoginDto model);
-    Task<List<UserResponseDto>> GetAllUsersAsync();
+    Task<(bool success, string message, User? user)> RegisterUserAsync(User newUser, string password);
+    // Task<User?> LoginUserAsync();
+    Task<List<User>> GetAllUsersAsync();
 }

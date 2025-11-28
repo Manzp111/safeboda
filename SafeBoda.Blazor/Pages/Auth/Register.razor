@@ -1,0 +1,62 @@
+@page "/register"
+@inject IRegisterService register
+@inject NavigationManager Navigation
+@using ApiServices
+@using SafeBoda.Blazor.Models
+@layout LoginLayout
+
+<div class="register-container">
+    <div class="register-card">
+        <h3 style="text-align:center; margin-bottom:1.5rem;">Register</h3>
+
+        <input placeholder="First Name" @bind="registerRequest.FirstName" />
+        <input placeholder="Last Name" @bind="registerRequest.LastName" />
+        <input placeholder="Email" @bind="registerRequest.Email" />
+        <input placeholder="Phone Number" @bind="registerRequest.PhoneNumber" />
+        <input placeholder="Role" @bind="registerRequest.Role" />
+        <input placeholder="Password" type="password" @bind="registerRequest.Password" />
+        <button @onclick="HandleRegister">Register</button>
+        <p>If You have Account</p>
+        <NavLink href="login">Login</NavLink>
+
+        @if (validationMessages != null && validationMessages.Any())
+        {
+            <ul class="validation-errors">
+                @foreach (var kvp in validationMessages)
+                {
+                    foreach (var msg in kvp.Value)
+                    {
+                        <li>@kvp.Key: @msg</li>
+                    }
+                }
+            </ul>
+        }
+
+        <p class="@messageClass">@message</p>
+    </div>
+</div>
+
+@code {
+    private RegisterRequest registerRequest = new RegisterRequest();
+    private string message;
+    private string messageClass;
+    private Dictionary<string, string[]> validationMessages;
+
+    private async Task HandleRegister()
+    {
+        var result = await register.Register(registerRequest);
+        if (result.Success)
+        {
+            message = "Registration successful!";
+            messageClass = "success";
+            validationMessages = null;
+            Navigation.NavigateTo("/login");
+        }
+        else
+        {
+            message = "Registration failed. See errors below.";
+            messageClass = "";
+            validationMessages = result.Errors;
+        }
+    }
+}

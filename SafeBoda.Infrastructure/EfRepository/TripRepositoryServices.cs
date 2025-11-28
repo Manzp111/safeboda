@@ -78,5 +78,15 @@ namespace SafeBoda.Infrastructure
             await _dbcontext.SaveChangesAsync();
             return existing;
         }
+        public async Task<List<Trip>> GetTripsByDriverIdAsync(Guid driverId)
+        {
+            return await _dbcontext.Trips.Where(t => t.DriverId == driverId).ToListAsync();
+        }
+
+        public async Task<List<Trip>> GetTripsByRiderIdAsync(Guid riderId)
+        {
+            return await _dbcontext.Trips.Where(t => t.RiderId == riderId).ToListAsync();
+        }
+
     }
 }

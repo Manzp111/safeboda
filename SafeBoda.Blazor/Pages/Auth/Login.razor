@@ -1,0 +1,51 @@
+@page "/login"
+@using ApiServices
+@inject ILoginService loginService
+@inject ITokenStorageService tokenStorage
+@inject NavigationManager Navigation
+@layout LoginLayout       
+
+@using SafeBoda.Blazor.Models
+
+<div class="login-container">
+    <div class="login-card">
+        <h3>Login</h3>
+
+        <input placeholder="Email" @bind="loginRequest.Email" />
+        <input placeholder="Password" type="password" @bind="loginRequest.Password" />
+
+        <button @onclick="HandleLogin">Login</button>
+
+        <p class="@messageClass">@message</p>
+        <NavLink class="nav-link" href="register" Match="NavLinkMatch.All">
+            <p>If You dont have Acoount</p>
+            <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Register
+        </NavLink>
+    </div>
+</div>
+
+@code {
+    private LoginRequest loginRequest = new();
+    private string message = "";
+    private string messageClass = "";
+
+    private async Task HandleLogin()
+    {
+        var res = await loginService.Login(loginRequest);
+
+        if (res != null && res.Success)
+        {
+            await tokenStorage.SaveTokens(res.Data.AccessToken, res.Data.RefreshToken);
+
+            message = "Login successful!";
+            messageClass = "success";
+
+            // Navigation.NavigateTo("/dashboard");
+        }
+        else
+        {
+            message = res?.Message ?? "Login failed";
+            messageClass = "error";
+        }
+    }
+}

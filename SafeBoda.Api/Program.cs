@@ -5,12 +5,29 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SafeBoda.Authenticationkey;
-
+using FluentValidation;
 using System.Text;
+using FluentValidation.AspNetCore;
 
-
+var  MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(MyAllowSpecificOrigins, policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:5067",
+                "http://localhost:5173",
+                "http://localhost:5000")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 
 
 builder.Services.AddDbContext<SafeBodaDbContext>(options =>
@@ -69,6 +86,8 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddScoped<ITripRepositoryDb, EfTripRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<JwtGenerator>();
+builder.Services.AddValidatorsFromAssembly(typeof(SafeBoda.Application.AssembyReference).Assembly);
+builder.Services.AddFluentValidationAutoValidation();
 
 
 
@@ -116,6 +135,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseCors(MyAllowSpecificOrigins);
 
 app.UseHttpsRedirection();
 app.UseAuthentication();

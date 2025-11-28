@@ -13,27 +13,39 @@ namespace SafeBoda.Api.Controllers
         private readonly IConfiguration _configuration;
         private readonly UserManager<User> _userManager;
         private readonly JwtGenerator _jwtGenerator;
+        private readonly SignInManager<User> _signInManager;
 
         public AuthController(
             IAuthService authService,
             JwtGenerator jwtGenerator,
             IConfiguration configuration,
-            UserManager<User> userManager)
+            UserManager<User> userManager,
+            SignInManager<User> signInManager
+            )
         {
             _authService = authService;
             _jwtGenerator = jwtGenerator;
             _configuration = configuration;
             _userManager = userManager;
+            _signInManager = signInManager;
         }
 
         // POST: api/auth/register
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto model)
         {
+            var newUser = new User
+            {
+                UserName = model.Email,
+                Email = model.Email,
+                PhoneNumber = model.PhoneNumber,
+                FirstName = model.FirstName,
+                LastName = model.LastName
+            };
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var (success, message, user) = await _authService.RegisterUserAsync(model);
+            var (success, message, user) = await _authService.RegisterUserAsync(newUser, model.Password);
 
             if (!success)
                 return BadRequest(new { success = false, message });
@@ -52,36 +64,42 @@ namespace SafeBoda.Api.Controllers
         }
 
         // POST: api/auth/login
+        
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto model)
         {
-            var user = await _authService.LoginUserAsync(model);
-            if (user == null)
-                return Unauthorized(new { success = false, message = "Invalid credentials" });
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if(user == null)
+                return BadRequest(new { success = false, message = "Email doesn't exist" });
 
-            var tokens = await _jwtGenerator.GenerateTokensAsync(
-                new UserResponseDto
-                {
-                    Id = user.Id,
-                    Email = user.Email
-                },
-                HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"
-            );
+            var result = await _signInManager.CheckPasswordSignInAsync(user, model.Password, false);
+            if(!result.Succeeded)
+                return BadRequest(new { success = false, message = "Incorrect password" });
 
-            // Optional: Save refresh token to DB if needed
-            // await _authService.SaveRefreshTokenAsync(user.Id, tokens.RefreshToken.Token, tokens.RefreshToken.Expires);
+            // Map User to UserResponseDto
+            var userDto = new UserResponseDto
+            {
+                Id = user.Id,
+                Email = user.Email,
+                FirstName = user.FirstName,
+                LastName = user.LastName
+            };
+
+            // Generate tokens
+            var (accessToken, refreshToken) = await _jwtGenerator.GenerateTokensAsync(userDto, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "");
 
             return Ok(new
             {
                 success = true,
-                message = "Login successful",
+                message="login success",
                 data = new
                 {
-                    accessToken = tokens.AccessToken,
-                    refreshToken = tokens.RefreshToken.Token
+                    accessToken,
+                    refreshToken = refreshToken.Token
                 }
             });
         }
+
 
         // GET: api/auth/users
         [HttpGet("users")]

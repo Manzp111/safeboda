@@ -1,0 +1,70 @@
+/* Center the form on the page */
+.register-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f5f7fa;
+}
+
+/* Card style */
+.register-card {
+    background: #ffffff;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 400px;
+    transition: transform 0.2s;
+}
+
+.register-card:hover {
+    transform: translateY(-5px);
+}
+
+/* Input fields */
+.register-card input {
+    width: 100%;
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.register-card input:focus {
+    border-color: #5c6bc0;
+    box-shadow: 0 0 5px rgba(92, 107, 192, 0.5);
+}
+
+/* Button */
+.register-card button {
+    width: 100%;
+    padding: 0.8rem;
+    background-color: #5c6bc0;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.register-card button:hover {
+    background-color: #3949ab;
+    transform: translateY(-2px);
+}
+
+/* Message text */
+.register-card p {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 1rem;
+    color: #d32f2f; /* red for error by default */
+}
+
+.register-card p.success {
+    color: #388e3c; /* green for success */
+}

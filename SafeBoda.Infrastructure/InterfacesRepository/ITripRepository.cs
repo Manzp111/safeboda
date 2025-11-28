@@ -13,5 +13,8 @@ namespace SafeBoda.Infrastructure
         Task<Trip?> UpdateTripAsync(Guid tripId, Trip trip);
         Task<Trip?> PatchTripAsync(Guid tripId, Trip trip);
         Task<Trip?> DeleteTripAsync(Guid tripId);
+        Task<List<Trip>> GetTripsByDriverIdAsync(Guid driverId);
+        Task<List<Trip>> GetTripsByRiderIdAsync(Guid riderId);
+
     }
 }
