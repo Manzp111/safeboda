@@ -1,0 +1,103 @@
+.trips-container {
+    padding: 20px;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Header */
+.header-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.header-box h2 {
+    font-size: 26px;
+    font-weight: 600;
+    color: #333;
+}
+.count-badge {
+    background: #4CAF50;
+    padding: 6px 18px;
+    border-radius: 50px;
+    color: #fff;
+    font-weight: 600;
+}
+.btn-add {
+    background: #1e88e5;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-add:hover { background: #1565c0; }
+
+/* Table */
+.table-wrapper {
+    background: #fff;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.custom-table thead {
+    background: #4a6cf7;
+    color: white;
+    font-weight: 600;
+}
+.custom-table th, .custom-table td {
+    padding: 12px 14px;
+    text-align: left;
+}
+.custom-table tbody tr:nth-child(even) { background: #f9f9f9; }
+.custom-table tbody tr:hover { background: #e8f5ff; transition: 0.2s; }
+
+/* Action Buttons */
+.action-buttons button {
+    margin-right: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+}
+.btn-view { background: #03a9f4; color: white; }
+.btn-view:hover { background: #0288d1; }
+.btn-edit { background: #ffc107; color: #333; }
+.btn-edit:hover { background: #ffa000; }
+.btn-delete { background: #f44336; color: white; }
+.btn-delete:hover { background: #d32f2f; }
+
+/* Pagination */
+.pagination {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+.pagination button {
+    padding: 8px 14px;
+    border: none;
+    background: #e0e0e0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+.pagination button:hover { background: #4a6cf7; color: white; }
+.pagination button.active { background: #4a6cf7; color: white; }
+.pagination button:disabled { background: #ccc; cursor: not-allowed; }
+
+/* Loading */
+.loading {
+    text-align: center;
+    font-size: 18px;
+    padding: 40px;
+    font-weight: 600;
+    color: #555;
+}

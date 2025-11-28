@@ -1,0 +1,70 @@
+@page "/trip/edit/{TripId}"
+@inject ITripsService TripsService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@using SafeBoda.Services
+<h2>Edit Trip</h2>
+
+@if (trip == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="form-container">
+        <EditForm Model="trip" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="form-group">
+                <label>Start Latitude</label>
+                <InputNumber @bind-Value="trip.start.latitude" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label>Start Longitude</label>
+                <InputNumber @bind-Value="trip.start.longitude" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label>End Latitude</label>
+                <InputNumber @bind-Value="trip.end.latitude" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label>End Longitude</label>
+                <InputNumber @bind-Value="trip.end.longitude" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label>Fare</label>
+                <InputNumber @bind-Value="trip.fare" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label>Request Time</label>
+                <InputDate @bind-Value="trip.requestTime" class="form-control" />
+            </div>
+
+            <button type="submit" class="btn-submit">Save Changes</button>
+            <button type="button" class="btn-cancel" @onclick='() => Navigation.NavigateTo("/trips")'>Cancel</button>
+
+            
+        </EditForm>
+    </div>
+}
+
+@code {
+    [Parameter] public string TripId { get; set; }
+    TripDto trip;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var allTrips = await TripsService.GetTripsAsync();
+        trip = allTrips.data.trip.FirstOrDefault(t => t.id == TripId);
+    }
+
+    async Task HandleValidSubmit()
+    {
+        bool confirmed = await JS.InvokeAsync<bool>("confirm", "Save changes?");
+        if (!confirmed) return;
+
+        await TripsService.UpdateTripAsync(trip);
+        Navigation.NavigateTo("/trips");
+    }
+}

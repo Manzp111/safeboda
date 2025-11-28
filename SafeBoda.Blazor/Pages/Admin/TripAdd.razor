@@ -1,0 +1,57 @@
+@page "/trip/add"
+@inject ITripsService TripsService
+@inject NavigationManager Navigation
+@using SafeBoda.Services
+@inject IJSRuntime JS
+
+<h2>Add New Trip</h2>
+
+<div class="form-container">
+    <EditForm Model="newTrip" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group">
+            <label>Start Latitude</label>
+            <InputNumber @bind-Value="newTrip.start.latitude" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>Start Longitude</label>
+            <InputNumber @bind-Value="newTrip.start.longitude" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>End Latitude</label>
+            <InputNumber @bind-Value="newTrip.end.latitude" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>End Longitude</label>
+            <InputNumber @bind-Value="newTrip.end.longitude" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>Fare</label>
+            <InputNumber @bind-Value="newTrip.fare" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>Request Time</label>
+            <InputDate @bind-Value="newTrip.requestTime" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn-submit">Add Trip</button>
+       
+        <button type="button" class="btn-cancel" @onclick='() => Navigation.NavigateTo("/trips")'>Cancel</button>
+
+    </EditForm>
+</div>
+
+@code {
+    TripDto newTrip = new() { start = new Point(), end = new Point(), requestTime = DateTime.Now };
+
+    async Task HandleValidSubmit()
+    {
+        bool confirmed = await JS.InvokeAsync<bool>("confirm", "Add this trip?");
+        if (!confirmed) return;
+
+        await TripsService.AddTripAsync(newTrip);
+        Navigation.NavigateTo("/trips");
+    }
+}

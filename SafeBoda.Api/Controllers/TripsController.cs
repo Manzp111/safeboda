@@ -8,7 +8,7 @@ using System.Security.Claims;
 
 namespace SafeBoda.Api.Controllers
 {
-    [Authorize]
+    // [Authorize]
     [ApiController]
     [Route("trip")]
     public class TripController : ControllerBase
@@ -27,28 +27,28 @@ namespace SafeBoda.Api.Controllers
         {
             var userId = User.FindFirst("UserId")?.Value;
             var roles = User.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList();
-
-            List<Trip> trips;
-
-            if (roles.Contains("Admin"))
-            {
-                // Admin sees all trips
-                trips = await _tripRepo.GetActiveTripsAsync();
-            }
-            else if (roles.Contains("Driver"))
-            {
-                // Driver sees trips assigned to them
-                trips = await _tripRepo.GetTripsByDriverIdAsync(Guid.Parse(userId));
-            }
-            else if (roles.Contains("Rider"))
-            {
-                // Rider sees trips requested by them
-                trips = await _tripRepo.GetTripsByRiderIdAsync(Guid.Parse(userId));
-            }
-            else
-            {
-                return Forbid(); // no valid role
-            }
+            var trips = await _tripRepo.GetActiveTripsAsync();
+            // List<Trip> trips;
+            //
+            // if (roles.Contains("Admin"))
+            // {
+            //     // Admin sees all trips
+            //     trips = await _tripRepo.GetActiveTripsAsync();
+            // }
+            // else if (roles.Contains("Driver"))
+            // {
+            //     // Driver sees trips assigned to them
+            //     trips = await _tripRepo.GetTripsByDriverIdAsync(Guid.Parse(userId));
+            // }
+            // else if (roles.Contains("Rider"))
+            // {
+            //     // Rider sees trips requested by them
+            //     trips = await _tripRepo.GetTripsByRiderIdAsync(Guid.Parse(userId));
+            // }
+            // else
+            // {
+            //     return Forbid(); // no valid role
+            // }
 
             return Ok(new
             {

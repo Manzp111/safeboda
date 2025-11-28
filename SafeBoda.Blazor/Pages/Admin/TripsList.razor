@@ -1,0 +1,108 @@
+@page "/trips"
+@inject ITripsService TripsService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@using SafeBoda.Services
+
+<div class="trips-container">
+
+    @if (trips == null)
+    {
+        <div class="loading">Loading trips...</div>
+    }
+    else
+    {
+        <div class="header-box">
+            <h2>Trips Overview</h2>
+            <span class="count-badge">@trips.data.number_of_trips Trips</span>
+            <button class="btn-add" @onclick="AddTrip">+ Add Trip</button>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Trip ID</th>
+                        <th>Fare</th>
+                        <th>Rider</th>
+                        <th>Driver</th>
+                        <th>Requested</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var t in paginatedTrips)
+                    {
+                        <tr>
+                            <td>@t.id</td>
+                            <td>$@t.fare</td>
+                            <td>@t.riderId</td>
+                            <td>@t.driverId</td>
+                            <td>@t.requestTime.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="action-buttons">
+                                <button class="btn-view" @onclick="() => ViewTrip(t.id)">View</button>
+                                <button class="btn-edit" @onclick="() => EditTrip(t.id)">Edit</button>
+                                <button class="btn-delete" @onclick="() => DeleteTrip(t.id)">Delete</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <button @onclick="PrevPage" disabled="@(!CanPrev)">Prev</button>
+            @for (int i = 1; i <= TotalPages; i++)
+            {
+                <button class="@(CurrentPage == i ? "active" : "")" @onclick="() => GoToPage(i)">
+                    @i
+                </button>
+            }
+            <button @onclick="NextPage" disabled="@(!CanNext)">Next</button>
+        </div>
+    }
+</div>
+
+@code {
+    TripListResponse? trips;
+    List<TripDto> paginatedTrips = new();
+    int PageSize = 6;
+    int CurrentPage = 1;
+    int TotalPages => (int)Math.Ceiling((decimal)(trips?.data.trip.Count ?? 0) / PageSize);
+
+    bool CanPrev => CurrentPage > 1;
+    bool CanNext => CurrentPage < TotalPages;
+
+    protected override async Task OnInitializedAsync()
+    {
+        trips = await TripsService.GetTripsAsync();
+        LoadPage();
+    }
+
+    void LoadPage()
+    {
+        paginatedTrips = trips.data.trip
+            .Skip((CurrentPage - 1) * PageSize)
+            .Take(PageSize)
+            .ToList();
+    }
+
+    void GoToPage(int page) { CurrentPage = page; LoadPage(); }
+    void PrevPage() { if (CanPrev) { CurrentPage--; LoadPage(); } }
+    void NextPage() { if (CanNext) { CurrentPage++; LoadPage(); } }
+
+    void AddTrip() => Navigation.NavigateTo("/trip/add");
+    void ViewTrip(string id) => Navigation.NavigateTo($"/trip/{id}");
+    void EditTrip(string id) => Navigation.NavigateTo($"/trip/edit/{id}");
+    async Task DeleteTrip(string id)
+    {
+        bool confirm = await JS.InvokeAsync<bool>("confirm", $"Delete Trip {id}?");
+        if (confirm)
+        {
+            await TripsService.DeleteTripAsync(id);
+            trips = await TripsService.GetTripsAsync();
+            LoadPage();
+        }
+    }
+}
