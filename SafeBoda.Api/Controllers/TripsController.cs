@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SafeBoda.Core;
 using SafeBoda.Infrastructure;
+using SafeBoda.DTOs;
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
-using System.Security.Claims;
 
 namespace SafeBoda.Api.Controllers
 {
@@ -20,60 +20,51 @@ namespace SafeBoda.Api.Controllers
             _tripRepo = tripRepo;
         }
 
-       
-
         [HttpGet("list")]
         public async Task<IActionResult> GetTrips()
         {
-            var userId = User.FindFirst("UserId")?.Value;
-            var roles = User.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList();
             var trips = await _tripRepo.GetActiveTripsAsync();
-            // List<Trip> trips;
-            //
-            // if (roles.Contains("Admin"))
-            // {
-            //     // Admin sees all trips
-            //     trips = await _tripRepo.GetActiveTripsAsync();
-            // }
-            // else if (roles.Contains("Driver"))
-            // {
-            //     // Driver sees trips assigned to them
-            //     trips = await _tripRepo.GetTripsByDriverIdAsync(Guid.Parse(userId));
-            // }
-            // else if (roles.Contains("Rider"))
-            // {
-            //     // Rider sees trips requested by them
-            //     trips = await _tripRepo.GetTripsByRiderIdAsync(Guid.Parse(userId));
-            // }
-            // else
-            // {
-            //     return Forbid(); // no valid role
-            // }
 
-            return Ok(new
+            var response = new GetTripsResponseDto
             {
-                success = true,
-                message = "Trips retrieved successfully",
-                data = new
+                Success = true,
+                Message = "Trips retrieved successfully",
+                Data = new TripsData
                 {
-                    number_of_trips = trips.Count,
-                    trip = trips
+                    NumberOfTrips = trips.Count,
+                    Trips = trips.Select(t => new TripResponseDto
+                    {
+                        Id = t.Id,
+                        Start = t.Start,
+                        End = t.End,
+                        Fare = t.Fare
+                    }).ToList()
                 }
-            });
-        }
+            };
 
+            return Ok(response);
+        }
 
         [HttpGet("detail{id}")]
         public async Task<IActionResult> GetTrip(Guid id)
         {
             var trip = await _tripRepo.GetTripByIdAsync(id);
             if (trip == null) return NotFound();
-            return Ok(new
+
+            var response = new GetTripResponseDto
             {
-                success = true,
-                message = "Trip retrieved successfully",
-                data = trip
-            });
+                Success = true,
+                Message = "Trip retrieved successfully",
+                Data = new TripResponseDto
+                {
+                    Id = trip.Id,
+                    Start = trip.Start,
+                    End = trip.End,
+                    Fare = trip.Fare
+                }
+            };
+
+            return Ok(response);
         }
 
         [HttpPost]
@@ -82,51 +73,89 @@ namespace SafeBoda.Api.Controllers
             var tripExists = await _tripRepo.GetTripByIdAsync(trip.Id);
             if (tripExists != null)
             {
-                System.Console.WriteLine("Trip with the same ID already exists.");
-                return Conflict(new
+                return Conflict(new TripActionResponseDto
                 {
-                    success = false,
-                    message = "Trip with the same ID already exists."
+                    Success = false,
+                    Message = "Trip with the same ID already exists.",
+                    Data = null
                 });
             }
+
             await _tripRepo.AddTripAsync(trip);
-            return CreatedAtAction(nameof(GetTrip), new { id = trip.Id }, trip);
+
+            return CreatedAtAction(nameof(GetTrip), new { id = trip.Id }, new TripActionResponseDto
+            {
+                Success = true,
+                Message = "Trip created successfully",
+                Data = new TripResponseDto
+                {
+                    Id = trip.Id,
+                    Start = trip.Start,
+                    End = trip.End,
+                    Fare = trip.Fare
+                }
+            });
         }
 
-        [HttpPut("update{id}")] // Update entire trip
+        [HttpPut("update{id}")]
         public async Task<IActionResult> UpdateTrip(Guid id, [FromBody] Trip trip)
         {
             var updated = await _tripRepo.UpdateTripAsync(id, trip);
             if (updated == null) return NotFound();
-            return Ok(new {
-                success = true,
-                message = "Trip updated successfully",
-                data = updated
-            });
+
+            var response = new TripActionResponseDto
+            {
+                Success = true,
+                Message = "Trip updated successfully",
+                Data = new TripResponseDto
+                {
+                    Id = updated.Id,
+                    Start = updated.Start,
+                    End = updated.End,
+                    Fare = updated.Fare
+                }
+            };
+
+            return Ok(response);
         }
 
-        [HttpPatch("partialUpdate{id}")] // Partial update of trip
+        [HttpPatch("partialUpdate{id}")]
         public async Task<IActionResult> PatchTrip(Guid id, [FromBody] Trip trip)
         {
             var patched = await _tripRepo.PatchTripAsync(id, trip);
             if (patched == null) return NotFound();
-            return Ok(new {
-                success = true,
-                message = "Trip partially updated successfully",
-                data = patched
-            });
+
+            var response = new TripActionResponseDto
+            {
+                Success = true,
+                Message = "Trip partially updated successfully",
+                Data = new TripResponseDto
+                {
+                    Id = patched.Id,
+                    Start = patched.Start,
+                    End = patched.End,
+                    Fare = patched.Fare
+                }
+            };
+
+            return Ok(response);
         }
-         [Authorize(Roles = "Admin")]
-        [HttpDelete("delete{id}")] // Delete trip
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("delete{id}")]
         public async Task<IActionResult> DeleteTrip(Guid id)
         {
             var deleted = await _tripRepo.DeleteTripAsync(id);
             if (deleted == null) return NotFound();
-            return Ok(new {
-                success = true,
-                message = "Trip deleted successfully",
-                
-            });
+
+            var response = new TripActionResponseDto
+            {
+                Success = true,
+                Message = "Trip deleted successfully",
+                Data = null
+            };
+
+            return Ok(response);
         }
     }
 }
