@@ -1,3 +1,4 @@
+#nullable disable
 using Xunit;
 using Moq;
 using SafeBoda.Api.Controllers;

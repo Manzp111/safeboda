@@ -45,7 +45,7 @@ namespace SafeBoda.Api.Controllers
             return Ok(response);
         }
 
-        [HttpGet("detail{id}")]
+        [HttpGet("detail/{id}")]
         public async Task<IActionResult> GetTrip(Guid id)
         {
             var trip = await _tripRepo.GetTripByIdAsync(id);
@@ -97,7 +97,7 @@ namespace SafeBoda.Api.Controllers
             });
         }
 
-        [HttpPut("update{id}")]
+        [HttpPut("update/{id}")]
         public async Task<IActionResult> UpdateTrip(Guid id, [FromBody] Trip trip)
         {
             var updated = await _tripRepo.UpdateTripAsync(id, trip);
@@ -119,9 +119,11 @@ namespace SafeBoda.Api.Controllers
             return Ok(response);
         }
 
-        [HttpPatch("partialUpdate{id}")]
+        [NonAction]
         public async Task<IActionResult> PatchTrip(Guid id, [FromBody] Trip trip)
         {
+            if (trip == null) return BadRequest("Invalid payload");
+
             var patched = await _tripRepo.PatchTripAsync(id, trip);
             if (patched == null) return NotFound();
 
@@ -141,8 +143,19 @@ namespace SafeBoda.Api.Controllers
             return Ok(response);
         }
 
-        [Authorize(Roles = "Admin")]
-        [HttpDelete("delete{id}")]
+        [HttpPatch("partialUpdate/{id}")]
+        public async Task<IActionResult> PatchTripFromJson(Guid id, [FromBody] System.Text.Json.JsonElement body)
+        {
+            var trip = System.Text.Json.JsonSerializer.Deserialize<Trip>(body.GetRawText(), new System.Text.Json.JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+            if (trip == null) return BadRequest("Invalid payload");
+
+            return await PatchTrip(id, trip);
+        }
+
+        [HttpDelete("delete/{id}")]
         public async Task<IActionResult> DeleteTrip(Guid id)
         {
             var deleted = await _tripRepo.DeleteTripAsync(id);

@@ -9,6 +9,12 @@ using FluentValidation;
 using System.Text;
 using FluentValidation.AspNetCore;
 
+using Microsoft.EntityFrameworkCore.InMemory;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
 var  MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,11 +35,19 @@ builder.Services.AddCors(options =>
 });
 
 
+// Only register SQL Server if no DbContext has been registered
+var useInMemory = builder.Environment.IsEnvironment("Test"); // or use a config flag
 
-builder.Services.AddDbContext<SafeBodaDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("SafeBodaDb")));
-
-
+if (useInMemory)
+{
+    builder.Services.AddDbContext<SafeBodaDbContext>(options =>
+        options.UseInMemoryDatabase("TestDb"));
+}
+else
+{
+    builder.Services.AddDbContext<SafeBodaDbContext>(options =>
+        options.UseSqlServer(builder.Configuration.GetConnectionString("SafeBodaDb")));
+}
 builder.Services.AddIdentity<User, IdentityRole>()
     .AddEntityFrameworkStores<SafeBodaDbContext>()
     .AddDefaultTokenProviders();
@@ -162,3 +176,6 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+public partial class Program { } 
+

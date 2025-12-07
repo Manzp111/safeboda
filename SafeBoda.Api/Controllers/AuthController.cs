@@ -80,9 +80,9 @@ namespace SafeBoda.Api.Controllers
             var userDto = new UserResponseDto
             {
                 Id = user.Id,
-                Email = user.Email,
-                FirstName = user.FirstName,
-                LastName = user.LastName
+                Email = user.Email!,
+                FirstName = user.FirstName!,
+                LastName = user.LastName!
             };
 
             // Generate tokens
