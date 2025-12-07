@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using SafeBoda.Core;
 using SafeBoda.Infrastructure;
 using SafeBoda.DTOs;
@@ -14,33 +15,46 @@ namespace SafeBoda.Api.Controllers
     public class TripController : ControllerBase
     {
         private readonly ITripRepositoryDb _tripRepo;
+        private readonly IMemoryCache _cache;
 
-        public TripController(ITripRepositoryDb tripRepo)
+        public TripController(ITripRepositoryDb tripRepo, IMemoryCache cache)
         {
             _tripRepo = tripRepo;
+            _cache = cache;
         }
 
         [HttpGet("list")]
         public async Task<IActionResult> GetTrips()
         {
-            var trips = await _tripRepo.GetActiveTripsAsync();
+            const string cacheKey = "trips_all";
 
-            var response = new GetTripsResponseDto
+            if (!_cache.TryGetValue(cacheKey, out GetTripsResponseDto response))
             {
-                Success = true,
-                Message = "Trips retrieved successfully",
-                Data = new TripsData
+                var trips = await _tripRepo.GetActiveTripsAsync();
+
+                response = new GetTripsResponseDto
                 {
-                    NumberOfTrips = trips.Count,
-                    Trips = trips.Select(t => new TripResponseDto
+                    Success = true,
+                    Message = "Trips retrieved successfully",
+                    Data = new TripsData
                     {
-                        Id = t.Id,
-                        Start = t.Start,
-                        End = t.End,
-                        Fare = t.Fare
-                    }).ToList()
-                }
-            };
+                        NumberOfTrips = trips.Count,
+                        Trips = trips.Select(t => new TripResponseDto
+                        {
+                            Id = t.Id,
+                            Start = t.Start,
+                            End = t.End,
+                            Fare = t.Fare
+                        }).ToList()
+                    }
+                };
+
+                // Cache for 30 seconds (adjust as needed)
+                _cache.Set(cacheKey, response, new MemoryCacheEntryOptions
+                {
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30)
+                });
+            }
 
             return Ok(response);
         }
@@ -48,21 +62,31 @@ namespace SafeBoda.Api.Controllers
         [HttpGet("detail/{id}")]
         public async Task<IActionResult> GetTrip(Guid id)
         {
-            var trip = await _tripRepo.GetTripByIdAsync(id);
-            if (trip == null) return NotFound();
+            var cacheKey = $"trip_{id}";
 
-            var response = new GetTripResponseDto
+            if (!_cache.TryGetValue(cacheKey, out GetTripResponseDto response))
             {
-                Success = true,
-                Message = "Trip retrieved successfully",
-                Data = new TripResponseDto
+                var trip = await _tripRepo.GetTripByIdAsync(id);
+                if (trip == null) return NotFound();
+
+                response = new GetTripResponseDto
                 {
-                    Id = trip.Id,
-                    Start = trip.Start,
-                    End = trip.End,
-                    Fare = trip.Fare
-                }
-            };
+                    Success = true,
+                    Message = "Trip retrieved successfully",
+                    Data = new TripResponseDto
+                    {
+                        Id = trip.Id,
+                        Start = trip.Start,
+                        End = trip.End,
+                        Fare = trip.Fare
+                    }
+                };
+
+                _cache.Set(cacheKey, response, new MemoryCacheEntryOptions
+                {
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30)
+                });
+            }
 
             return Ok(response);
         }
@@ -83,6 +107,10 @@ namespace SafeBoda.Api.Controllers
 
             await _tripRepo.AddTripAsync(trip);
 
+            // invalidate caches
+            _cache.Remove("trips_all");
+            _cache.Remove($"trip_{trip.Id}");
+
             return CreatedAtAction(nameof(GetTrip), new { id = trip.Id }, new TripActionResponseDto
             {
                 Success = true,
@@ -102,6 +130,10 @@ namespace SafeBoda.Api.Controllers
         {
             var updated = await _tripRepo.UpdateTripAsync(id, trip);
             if (updated == null) return NotFound();
+
+            // invalidate cache for updated trip and list
+            _cache.Remove($"trip_{id}");
+            _cache.Remove("trips_all");
 
             var response = new TripActionResponseDto
             {
@@ -126,6 +158,10 @@ namespace SafeBoda.Api.Controllers
 
             var patched = await _tripRepo.PatchTripAsync(id, trip);
             if (patched == null) return NotFound();
+
+            // invalidate cache
+            _cache.Remove($"trip_{id}");
+            _cache.Remove("trips_all");
 
             var response = new TripActionResponseDto
             {

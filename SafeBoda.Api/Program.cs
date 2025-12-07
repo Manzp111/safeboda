@@ -35,8 +35,8 @@ builder.Services.AddCors(options =>
 });
 
 
-// Only register SQL Server if no DbContext has been registered
-var useInMemory = builder.Environment.IsEnvironment("Test"); // or use a config flag
+
+var useInMemory = builder.Environment.IsEnvironment("Test");
 
 if (useInMemory)
 {
@@ -107,8 +107,10 @@ builder.Services.AddFluentValidationAutoValidation();
 
 
 builder.Services.AddControllers();
+
+builder.Services.AddMemoryCache();
 builder.Services.AddEndpointsApiExplorer();
-// builder.Services.AddSwaggerGen();
+
 
 
 builder.Services.AddSwaggerGen(c =>
@@ -156,9 +158,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-// In Program.cs, just before app.Run()
 
-// Create a scope to get the services
+
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
